@@ -1,0 +1,175 @@
+#include "WiFi.h"
+#include "WiFiUdp.h"
+#include "esp_camera.h"
+#include "St7735.h"
+#include <Wire.h>
+
+// =================== WiFi 配置 ===================
+const char *ssid = "doomsday";
+const char *password = "123123123";
+const IPAddress pcIP(10,132,186,51);   // 改为您的电脑IP（固定或DHCP分配）
+
+// =================== UDP 配置 ===================
+WiFiUDP udp;
+const uint16_t udpPort = 8888;
+const size_t CHUNK_SIZE = 1024;             // 每个UDP包负载<=1024，降低丢包率
+
+// =================== 摄像头引脚 ===================
+#define PWDN_GPIO_NUM   -1
+#define RESET_GPIO_NUM   40
+#define XCLK_GPIO_NUM    -1
+#define SIOD_GPIO_NUM    42
+#define SIOC_GPIO_NUM    41
+
+#define Y9_GPIO_NUM      10
+#define Y8_GPIO_NUM      11
+#define Y7_GPIO_NUM      12
+#define Y6_GPIO_NUM      13
+#define Y5_GPIO_NUM      14
+#define Y4_GPIO_NUM      15
+#define Y3_GPIO_NUM      16
+#define Y2_GPIO_NUM      17
+
+#define VSYNC_GPIO_NUM    2
+#define HREF_GPIO_NUM     1
+#define PCLK_GPIO_NUM     47
+
+bool camera_ok = false;
+
+// 屏幕打印
+void screen_print(const char* msg) {
+  tft.fillScreen(ST7735_BLACK);
+  tft.setCursor(0, 0);
+  tft.setTextColor(ST7735_WHITE);
+  tft.println(msg);
+}
+
+// 发送一个JPEG帧（分包+帧序号）
+void send_jpeg_udp(const uint8_t *jpegBuf, size_t jpegLen, uint16_t frameSeq) {
+  if (jpegLen == 0) return;
+  
+  uint16_t totalChunks = (jpegLen + CHUNK_SIZE - 1) / CHUNK_SIZE;
+  if (totalChunks > 255) totalChunks = 255; // 安全限制
+
+  for (uint16_t chunkIdx = 0; chunkIdx < totalChunks; chunkIdx++) {
+    size_t offset = chunkIdx * CHUNK_SIZE;
+    size_t len = ((offset + CHUNK_SIZE) < jpegLen) ? CHUNK_SIZE : (jpegLen - offset);
+    
+    // 包格式：帧序号低8位(0-255) | 帧序号高8位 | 总片数 | 片索引 | 数据
+    uint8_t header[4];
+    header[0] = frameSeq & 0xFF;
+    header[1] = (frameSeq >> 8) & 0xFF;
+    header[2] = totalChunks;
+    header[3] = chunkIdx;
+    
+    udp.beginPacket(pcIP, udpPort);
+    udp.write(header, 4);
+    udp.write(jpegBuf + offset, len);
+    udp.endPacket();
+    
+    // 关键：微小延迟保证发送队列不溢出
+    delayMicroseconds(50);  // 可调范围20-100
+  }
+}
+
+void setup() {
+  St7735_Init();
+  screen_print("Starting...");
+
+  // 复位摄像头
+  if (RESET_GPIO_NUM != -1) {
+    pinMode(RESET_GPIO_NUM, OUTPUT);
+    digitalWrite(RESET_GPIO_NUM, LOW);
+    delay(20);
+    digitalWrite(RESET_GPIO_NUM, HIGH);
+    delay(100);
+  }
+
+  Wire.begin(SIOD_GPIO_NUM, SIOC_GPIO_NUM);
+
+  // WiFi连接
+  tft.println("Connecting WiFi...");
+  WiFi.begin(ssid, password);
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    tft.print(".");
+  }
+  tft.println("\nWiFi OK");
+  tft.print("IP: ");
+  tft.println(WiFi.localIP());
+
+  // 初始化UDP（不绑定端口）
+  udp.begin(0);
+  tft.print("UDP target: ");
+  tft.print(pcIP);
+  tft.print(":");
+  tft.println(udpPort);
+
+  // 摄像头配置（QVGA, JPEG, PSRAM）
+  camera_config_t config;
+  memset(&config, 0, sizeof(config));
+  config.ledc_channel = LEDC_CHANNEL_0;
+  config.ledc_timer = LEDC_TIMER_0;
+  config.pin_d0 = Y2_GPIO_NUM;
+  config.pin_d1 = Y3_GPIO_NUM;
+  config.pin_d2 = Y4_GPIO_NUM;
+  config.pin_d3 = Y5_GPIO_NUM;
+  config.pin_d4 = Y6_GPIO_NUM;
+  config.pin_d5 = Y7_GPIO_NUM;
+  config.pin_d6 = Y8_GPIO_NUM;
+  config.pin_d7 = Y9_GPIO_NUM;
+  config.pin_xclk = XCLK_GPIO_NUM;
+  config.pin_pclk = PCLK_GPIO_NUM;
+  config.pin_vsync = VSYNC_GPIO_NUM;
+  config.pin_href = HREF_GPIO_NUM;
+  config.pin_sccb_sda = SIOD_GPIO_NUM;
+  config.pin_sccb_scl = SIOC_GPIO_NUM;
+  config.pin_pwdn = PWDN_GPIO_NUM;
+  config.pin_reset = RESET_GPIO_NUM;
+
+  config.xclk_freq_hz = 20000000;            // 降低到20MHz，减少传输错误
+  config.pixel_format = PIXFORMAT_JPEG;
+  config.frame_size = FRAMESIZE_QVGA;
+  config.jpeg_quality = 14;                  // 稍低质量，减小文件大小（14~15）
+  config.fb_count = 2;
+  config.fb_location = CAMERA_FB_IN_PSRAM;
+
+  esp_err_t err = esp_camera_init(&config);
+  if (err != ESP_OK) {
+    tft.printf("Cam init fail: 0x%x", err);
+    while(1) delay(1000);
+  }
+
+  sensor_t *s = esp_camera_sensor_get();
+  if (s) {
+    s->set_brightness(s, 0);
+    s->set_contrast(s, 0);
+    s->set_saturation(s, 0);
+    s->set_whitebal(s, 1);
+    s->set_gain_ctrl(s, 0);
+    s->set_exposure_ctrl(s, 1);
+    s->set_hmirror(s, 0);
+    s->set_vflip(s, 1);
+  }
+
+  tft.println("Camera ready");
+  tft.println("Streaming via UDP unicast...");
+  camera_ok = true;
+}
+
+uint16_t frameSeq = 0;
+
+void loop() {
+  if (!camera_ok) return;
+
+  camera_fb_t *fb = esp_camera_fb_get();
+  if (!fb) return;
+
+  if (fb->format == PIXFORMAT_JPEG) {
+    send_jpeg_udp(fb->buf, fb->len, frameSeq);
+    frameSeq++;
+  }
+
+  esp_camera_fb_return(fb);
+  // 不加delay，保持最大帧率
+}

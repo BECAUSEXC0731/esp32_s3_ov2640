@@ -1,0 +1,17 @@
+//开启桥街
+ros2 run mjpeg_bridge mjpeg_bridge --ros-args -p url:=http://10.161.35.18:81/stream
+
+
+//查看图像信息
+http://10.161.35.18:81/stream
+http://esp32cam.local:81/stream
+
+
+//开启桥街并缩放
+ros2 run mjpeg_bridge mjpeg_bridge --ros-args \
+  -p url:=http://10.161.35.18:81/stream \
+  -p publish_raw:=true -p raw_scale:=0.5 -p raw_fps:=10.0
+
+
+//关闭桥街
+pkill -f mjpeg_bridge

@@ -1,0 +1,3 @@
+[console_scripts]
+mjpeg_bridge = mjpeg_bridge.bridge_node:main
+

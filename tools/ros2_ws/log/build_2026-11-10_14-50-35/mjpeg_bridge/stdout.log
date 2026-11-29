@@ -1,0 +1,23 @@
+running egg_info
+writing ../../build/mjpeg_bridge/mjpeg_bridge.egg-info/PKG-INFO
+writing dependency_links to ../../build/mjpeg_bridge/mjpeg_bridge.egg-info/dependency_links.txt
+writing entry points to ../../build/mjpeg_bridge/mjpeg_bridge.egg-info/entry_points.txt
+writing requirements to ../../build/mjpeg_bridge/mjpeg_bridge.egg-info/requires.txt
+writing top-level names to ../../build/mjpeg_bridge/mjpeg_bridge.egg-info/top_level.txt
+reading manifest file '../../build/mjpeg_bridge/mjpeg_bridge.egg-info/SOURCES.txt'
+writing manifest file '../../build/mjpeg_bridge/mjpeg_bridge.egg-info/SOURCES.txt'
+running build
+running build_py
+copying mjpeg_bridge/bridge_node.py -> /home/xuchang/桌面/esp32_s3_ov2640-main/tools/ros2_ws/build/mjpeg_bridge/build/lib/mjpeg_bridge
+running install
+running install_lib
+copying /home/xuchang/桌面/esp32_s3_ov2640-main/tools/ros2_ws/build/mjpeg_bridge/build/lib/mjpeg_bridge/bridge_node.py -> /home/xuchang/桌面/esp32_s3_ov2640-main/tools/ros2_ws/install/mjpeg_bridge/lib/python3.10/site-packages/mjpeg_bridge
+byte-compiling /home/xuchang/桌面/esp32_s3_ov2640-main/tools/ros2_ws/install/mjpeg_bridge/lib/python3.10/site-packages/mjpeg_bridge/bridge_node.py to bridge_node.cpython-310.pyc
+running install_data
+copying launch/mjpeg_bridge.launch.py -> /home/xuchang/桌面/esp32_s3_ov2640-main/tools/ros2_ws/install/mjpeg_bridge/share/mjpeg_bridge/launch
+running install_egg_info
+removing '/home/xuchang/桌面/esp32_s3_ov2640-main/tools/ros2_ws/install/mjpeg_bridge/lib/python3.10/site-packages/mjpeg_bridge-0.1.0-py3.10.egg-info' (and everything under it)
+Copying ../../build/mjpeg_bridge/mjpeg_bridge.egg-info to /home/xuchang/桌面/esp32_s3_ov2640-main/tools/ros2_ws/install/mjpeg_bridge/lib/python3.10/site-packages/mjpeg_bridge-0.1.0-py3.10.egg-info
+running install_scripts
+Installing mjpeg_bridge script to /home/xuchang/桌面/esp32_s3_ov2640-main/tools/ros2_ws/install/mjpeg_bridge/lib/mjpeg_bridge
+writing list of installed files to '/home/xuchang/桌面/esp32_s3_ov2640-main/tools/ros2_ws/build/mjpeg_bridge/install.log'

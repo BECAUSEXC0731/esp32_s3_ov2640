@@ -1,0 +1,14 @@
+package.xml
+setup.cfg
+setup.py
+../../build/mjpeg_bridge/mjpeg_bridge.egg-info/PKG-INFO
+../../build/mjpeg_bridge/mjpeg_bridge.egg-info/SOURCES.txt
+../../build/mjpeg_bridge/mjpeg_bridge.egg-info/dependency_links.txt
+../../build/mjpeg_bridge/mjpeg_bridge.egg-info/entry_points.txt
+../../build/mjpeg_bridge/mjpeg_bridge.egg-info/requires.txt
+../../build/mjpeg_bridge/mjpeg_bridge.egg-info/top_level.txt
+../../build/mjpeg_bridge/mjpeg_bridge.egg-info/zip-safe
+launch/mjpeg_bridge.launch.py
+mjpeg_bridge/__init__.py
+mjpeg_bridge/bridge_node.py
+resource/mjpeg_bridge

@@ -1,0 +1,12 @@
+Metadata-Version: 2.1
+Name: mjpeg-bridge
+Version: 0.1.0
+Summary: ESP32-S3 MJPEG HTTP stream -> sensor_msgs/CompressedImage
+Home-page: UNKNOWN
+Maintainer: xuchang
+Maintainer-email: xuchang@example.com
+License: Apache-2.0
+Platform: UNKNOWN
+
+UNKNOWN
+

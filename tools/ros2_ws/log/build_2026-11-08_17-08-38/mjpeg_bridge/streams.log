@@ -1,0 +1,24 @@
+[0.653s] Invoking command in '/home/xuchang/桌面/esp32_s3_ov2640-main/tools/ros2_ws/src/mjpeg_bridge': CONDA_PROMPT_MODIFIER=(base) PYTHONPATH=/home/xuchang/桌面/esp32_s3_ov2640-main/tools/ros2_ws/build/mjpeg_bridge/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/xuchang/桌面/esp32_s3_ov2640-main/tools/ros2_ws/install/mjpeg_bridge/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/mjpeg_bridge build --build-base /home/xuchang/桌面/esp32_s3_ov2640-main/tools/ros2_ws/build/mjpeg_bridge/build install --record /home/xuchang/桌面/esp32_s3_ov2640-main/tools/ros2_ws/build/mjpeg_bridge/install.log --single-version-externally-managed install_data
+[0.892s] running egg_info
+[0.892s] writing ../../build/mjpeg_bridge/mjpeg_bridge.egg-info/PKG-INFO
+[0.893s] writing dependency_links to ../../build/mjpeg_bridge/mjpeg_bridge.egg-info/dependency_links.txt
+[0.893s] writing entry points to ../../build/mjpeg_bridge/mjpeg_bridge.egg-info/entry_points.txt
+[0.893s] writing requirements to ../../build/mjpeg_bridge/mjpeg_bridge.egg-info/requires.txt
+[0.893s] writing top-level names to ../../build/mjpeg_bridge/mjpeg_bridge.egg-info/top_level.txt
+[0.896s] reading manifest file '../../build/mjpeg_bridge/mjpeg_bridge.egg-info/SOURCES.txt'
+[0.897s] writing manifest file '../../build/mjpeg_bridge/mjpeg_bridge.egg-info/SOURCES.txt'
+[0.898s] running build
+[0.898s] running build_py
+[0.898s] copying mjpeg_bridge/bridge_node.py -> /home/xuchang/桌面/esp32_s3_ov2640-main/tools/ros2_ws/build/mjpeg_bridge/build/lib/mjpeg_bridge
+[0.898s] running install
+[0.899s] running install_lib
+[0.899s] copying /home/xuchang/桌面/esp32_s3_ov2640-main/tools/ros2_ws/build/mjpeg_bridge/build/lib/mjpeg_bridge/bridge_node.py -> /home/xuchang/桌面/esp32_s3_ov2640-main/tools/ros2_ws/install/mjpeg_bridge/lib/python3.10/site-packages/mjpeg_bridge
+[0.900s] byte-compiling /home/xuchang/桌面/esp32_s3_ov2640-main/tools/ros2_ws/install/mjpeg_bridge/lib/python3.10/site-packages/mjpeg_bridge/bridge_node.py to bridge_node.cpython-310.pyc
+[0.904s] running install_data
+[0.904s] running install_egg_info
+[0.907s] removing '/home/xuchang/桌面/esp32_s3_ov2640-main/tools/ros2_ws/install/mjpeg_bridge/lib/python3.10/site-packages/mjpeg_bridge-0.1.0-py3.10.egg-info' (and everything under it)
+[0.907s] Copying ../../build/mjpeg_bridge/mjpeg_bridge.egg-info to /home/xuchang/桌面/esp32_s3_ov2640-main/tools/ros2_ws/install/mjpeg_bridge/lib/python3.10/site-packages/mjpeg_bridge-0.1.0-py3.10.egg-info
+[0.908s] running install_scripts
+[0.930s] Installing mjpeg_bridge script to /home/xuchang/桌面/esp32_s3_ov2640-main/tools/ros2_ws/install/mjpeg_bridge/lib/mjpeg_bridge
+[0.930s] writing list of installed files to '/home/xuchang/桌面/esp32_s3_ov2640-main/tools/ros2_ws/build/mjpeg_bridge/install.log'
+[0.959s] Invoked command in '/home/xuchang/桌面/esp32_s3_ov2640-main/tools/ros2_ws/src/mjpeg_bridge' returned '0': CONDA_PROMPT_MODIFIER=(base) PYTHONPATH=/home/xuchang/桌面/esp32_s3_ov2640-main/tools/ros2_ws/build/mjpeg_bridge/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/xuchang/桌面/esp32_s3_ov2640-main/tools/ros2_ws/install/mjpeg_bridge/lib/python3.10/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/mjpeg_bridge build --build-base /home/xuchang/桌面/esp32_s3_ov2640-main/tools/ros2_ws/build/mjpeg_bridge/build install --record /home/xuchang/桌面/esp32_s3_ov2640-main/tools/ros2_ws/build/mjpeg_bridge/install.log --single-version-externally-managed install_data
