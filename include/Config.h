@@ -33,6 +33,15 @@
 // 硬件复位保持；如果仍然偶发误进配置模式/初始化失败，可加大到 2000~3000。
 #define BOOT_SETTLE_MS 1500
 
+// WiFi 刚连上时射频/电流还在波动，等一小段时间再初始化摄像头
+#define CAMERA_WIFI_SETTLE_MS 500
+
+// 若把 PWDN 从 GND 改接到 GPIO，把 CAM_PIN_PWDN 设成该 GPIO，
+// 初始化前会先断电 CAMERA_PWDN_OFF_MS、再上电 CAMERA_PWDN_ON_MS。
+// 当前 PCB 的 PWDN 已接地，CAM_PIN_PWDN = -1，这段是空操作。
+#define CAMERA_PWDN_OFF_MS 200
+#define CAMERA_PWDN_ON_MS 300
+
 // WiFi 连接超时，超时即进入配置模式
 #define WIFI_CONNECT_TIMEOUT_MS 20000
 // AP 热点名前缀（实际 SSID = 前缀 + MAC 后 4 位），开放网络无密码

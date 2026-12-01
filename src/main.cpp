@@ -103,6 +103,9 @@ static void enter_config_mode(const char *reason)
 {
   Serial.printf("\n[cfg] enter config mode: %s\n", reason);
 
+  // 先停推流，避免 /stream 任务还在使用摄像头
+  MjpegServer_Stop();
+
   // 配置模式不推流，但不能完全跳过摄像头初始化：
   // OV2640 的状态会跨 EN 复位保留。如果这次启动从头到尾没初始化过传感器，
   // 下一次热复位可能在 probe 阶段起不来，只能靠彻底断电恢复。
@@ -113,7 +116,14 @@ static void enter_config_mode(const char *reason)
     Serial.printf("[cfg] camera pre-init: %s\n", cameraOk ? "ok" : "failed");
   }
 
-  MjpegServer_Stop();
+  // 初始化一次后释放驱动：停止 DMA、释放帧缓冲，降低 AP 模式功耗。
+  // 传感器寄存器状态保留，下一次启动仍然受益。
+  if (cameraOk)
+  {
+    Camera_Deinit();
+    cameraOk = false;
+    Serial.println("[cfg] camera deinit (sensor state kept)");
+  }
 
   if (!ConfigServer_Start())
   {
@@ -245,6 +255,10 @@ void setup()
 {
   Serial.begin(115200);
 
+  // 上电后先统一摄像头引脚电平：RESET 拉低、SCCB 上拉、
+  // 并口数据/同步/时钟输入下拉，避免悬空或与传感器抢线。
+  Camera_PinsPreinit();
+
   // 冷上电时 3.3V 和摄像头外部晶振需要时间稳定。用户实测“上电时按住
   // 复位、稍后再松开”成功率明显更高；这里先等一段时间，等效一部分
   // 硬件复位保持，避免 setup 跑得太早导致 GPIO3 误判和摄像头 probe 失败。
@@ -280,9 +294,18 @@ void setup()
   Serial.printf("WiFi sleep: %s\n", WiFi.getSleep() ? "on" : "off");
 #endif
 
+  // WiFi 刚连上时射频/电流还在波动，等一小段时间再初始化摄像头
+  Serial.printf("Camera: settle %d ms after WiFi\n", CAMERA_WIFI_SETTLE_MS);
+  delay(CAMERA_WIFI_SETTLE_MS);
+
   cameraOk = Camera_Init();
-  screen_print(cameraOk ? "Camera ready" : "Camera init failed");
-  if (!cameraOk) return;
+  if (!cameraOk)
+  {
+    screen_print("Camera init failed");
+    return;
+  }
+
+  screen_print("Camera ready");
 
   Serial.printf("Video backend: %s\n", g_videoBackend == BACKEND_HTTP_MJPEG ? "http_mjpeg" : "micro_ros");
 

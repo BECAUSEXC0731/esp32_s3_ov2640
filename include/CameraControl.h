@@ -7,6 +7,13 @@
 // 从 main.cpp 抽出的摄像头初始化（复位 / SCCB / 传感器调参）
 bool Camera_Init();
 
+// 初始化前统一摄像头相关引脚电平：RESET 拉低、SCCB 上拉、
+// 并口数据/同步/时钟统一输入下拉，避免上电悬空或与传感器抢线
+void Camera_PinsPreinit();
+
+// 释放摄像头驱动（停止 DMA、释放帧缓冲）；不会复位传感器寄存器状态
+void Camera_Deinit();
+
 // 当前 sensor 句柄；未初始化时返回 nullptr
 sensor_t *Camera_Handle();
 

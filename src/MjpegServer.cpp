@@ -13,6 +13,23 @@
 #include <stdlib.h>
 #include <string.h>
 
+// /stream（81 端口）和 /capture、/control（80 端口）运行在不同 httpd 任务里，
+// 都可能在访问摄像头。用一把互斥锁保证 esp_camera_fb_get() 只有一个消费者，
+// 同时避免 /control 改分辨率时和抓帧并发。
+static SemaphoreHandle_t s_camLock = nullptr;
+
+struct CameraLockGuard
+{
+  CameraLockGuard()
+  {
+    if (s_camLock) xSemaphoreTake(s_camLock, portMAX_DELAY);
+  }
+  ~CameraLockGuard()
+  {
+    if (s_camLock) xSemaphoreGive(s_camLock);
+  }
+};
+
 // ---------------------------------------------------------------------------
 // 方案二：MJPEG over HTTP
 //
@@ -108,6 +125,9 @@ static esp_err_t stream_handler(httpd_req_t *req)
       continue;
     }
 
+    // 锁覆盖 get → send → return，确保整帧处理期间没有第二个消费者
+    CameraLockGuard camLock;
+
     camera_fb_t *fb = esp_camera_fb_get();
     if (fb == nullptr)
     {
@@ -146,6 +166,7 @@ static esp_err_t stream_handler(httpd_req_t *req)
 // --------------------------------------------------------------------------
 static esp_err_t capture_handler(httpd_req_t *req)
 {
+  CameraLockGuard camLock;
   camera_fb_t *fb = esp_camera_fb_get();
   if (fb == nullptr)
   {
@@ -213,6 +234,8 @@ static esp_err_t control_handler(httpd_req_t *req)
 
   if (hasQuery)
   {
+    // 改分辨率/质量等操作也要和抓帧互斥
+    CameraLockGuard camLock;
     char value[24];
     int v = 0;
 
@@ -333,6 +356,12 @@ static bool start_ctrl_server()
 bool MjpegServer_Start()
 {
   if (s_running) return true;
+
+  if (s_camLock == nullptr)
+  {
+    s_camLock = xSemaphoreCreateMutex();
+    if (s_camLock == nullptr) Serial.println("[http] camera lock create failed");
+  }
 
   // 帧率上限来自 NVS 配置（网页或 /control 改过之后以运行时值为准）
   s_fpsLimit = g_deviceConfig.fpsLimit;
